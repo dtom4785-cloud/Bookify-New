@@ -18,7 +18,7 @@ git commit -m "Initial commit - Bookify app ready for deployment"
 3. Copy the commands GitHub shows you, which will look like:
 
 ```powershell
-git remote add origin https://github.com/YOUR_USERNAME/bookify.git
+git remote add origin https://github.com/dtom4785-cloud/Bookify-V1.git
 git branch -M main
 git push -u origin main
 ```
