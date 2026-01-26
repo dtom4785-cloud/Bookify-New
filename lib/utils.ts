@@ -76,3 +76,10 @@ export function getCategoryIcon(category: string) {
     if (cat.includes('work') || cat.includes('business') || cat.includes('salary')) return React.createElement(Briefcase, { size: 16 });
     return React.createElement(AlertCircle, { size: 16 });
 }
+
+export function formatCurrency(amount: number) {
+    return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+    }).format(amount);
+}
