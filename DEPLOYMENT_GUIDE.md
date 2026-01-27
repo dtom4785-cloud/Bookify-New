@@ -75,11 +75,16 @@ OPENAI_API_KEY=your_openai_api_key_here
 2. Navigate to **Authentication** → **URL Configuration**
 3. Add your Vercel URL to:
    - **Site URL**: `https://your-app-name.vercel.app`
-   - **Redirect URLs**: `https://your-app-name.vercel.app/**`
+   - **Redirect URLs**:
+     - `https://your-app-name.vercel.app/**` (Wildcard coverage)
+     - `https://your-app-name.vercel.app/auth/callback` (Explicit Auth Callback)
 
 ### Update Shopify App URLs (if using Shopify):
-1. Go to Shopify Partners Dashboard
-2. Update your app's URLs to point to your Vercel domain
+1. Go to Shopify Partners Dashboard -> Apps -> [Your App] -> Configuration
+2. Update **App URL**: `https://your-app-name.vercel.app`
+3. Update **Allowed Redirection URL(s)**: 
+   - `https://your-app-name.vercel.app/api/shopify/callback`
+   - `https://your-app-name.vercel.app/api/auth/callback` (if using NextAuth)
 
 ## Step 7: Test Your Deployment
 

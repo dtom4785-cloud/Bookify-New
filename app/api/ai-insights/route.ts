@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { analyzeFinancialData } from '@/lib/gemini';
-import { supabase } from '@/lib/supabase';
+import { createServerSideClient } from '@/lib/supabase-server';
 
 export async function POST(req: Request) {
     try {
@@ -9,6 +9,9 @@ export async function POST(req: Request) {
         if (!userId) {
             return NextResponse.json({ error: 'User ID required' }, { status: 400 });
         }
+
+        // Initialize Supabase client
+        const supabase = createServerSideClient();
 
         // Fetch user's transactions from Supabase
         const { data: transactions, error } = await supabase
