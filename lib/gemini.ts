@@ -60,7 +60,7 @@ You are a financial advisor analyzing a small business's financial data. Provide
 - Profit Margin: ${profitMargin.toFixed(1)}%
 
 **Expense Breakdown by Category:**
-${Object.entries(categoryBreakdown).map(([cat, amt]) => `- ${cat}: $${amt.toFixed(2)}`).join('\n')}
+${Object.entries(categoryBreakdown).map(([cat, amt]) => `- ${cat}: $${Number(amt).toFixed(2)}`).join('\n')}
 
 **Recent Transactions (last 10):**
 ${transactions.slice(0, 10).map(t => `${t.date}: ${t.description} - $${t.amount} (${t.type})`).join('\n')}
