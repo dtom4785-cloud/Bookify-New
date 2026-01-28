@@ -19,7 +19,13 @@ export async function GET(request: Request) {
         return NextResponse.json({ error: 'Invalid shop domain. Use format: store.myshopify.com' }, { status: 400 });
     }
 
-    const redirectUri = `${APP_URL}/api/shopify/callback`;
+    // Ensure APP_URL doesn't have a trailing slash
+    const baseUrl = APP_URL.endsWith('/') ? APP_URL.slice(0, -1) : APP_URL;
+    const redirectUri = `${baseUrl}/api/shopify/callback`;
+
+    console.log('[Shopify Connect] Using Base URL:', baseUrl);
+    console.log('[Shopify Connect] Generated Redirect URI:', redirectUri);
+
     const nonce = crypto.randomBytes(16).toString('hex');
 
     // Install URL
