@@ -1,4 +1,4 @@
-# Deploying Bookify to Vercel - Complete Guide
+Error: @supabase/ssr: Your project's URL and API key are required to create a Supabase client!# Deploying Bookify to Vercel - Complete Guide
 
 ## Step 1: Initialize Git Repository
 

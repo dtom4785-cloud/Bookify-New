@@ -3,6 +3,7 @@ import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 
 export async function POST(request: Request) {
+    console.log('[Shopify Sync] Sync request received');
     const cookieStore = await cookies();
 
     const supabase = createServerClient(

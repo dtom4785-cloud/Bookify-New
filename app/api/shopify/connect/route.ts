@@ -23,13 +23,17 @@ export async function GET(request: Request) {
     const baseUrl = APP_URL.endsWith('/') ? APP_URL.slice(0, -1) : APP_URL;
     const redirectUri = `${baseUrl}/api/shopify/callback`;
 
-    console.log('[Shopify Connect] Using Base URL:', baseUrl);
+    console.log('[Shopify Connect] Request for shop:', shop);
+    console.log('[Shopify Connect] Base URL:', baseUrl);
     console.log('[Shopify Connect] Generated Redirect URI:', redirectUri);
 
     const nonce = crypto.randomBytes(16).toString('hex');
 
     // Install URL
+    // access_mode=per-user is not needed for offline access usually, but good to know
     const installUrl = `https://${shop}/admin/oauth/authorize?client_id=${SHOPIFY_API_KEY}&scope=${SHOPIFY_SCOPES}&redirect_uri=${encodeURIComponent(redirectUri)}&state=${nonce}`;
+
+    console.log('[Shopify Connect] Install URL:', installUrl);
 
     return NextResponse.json({ url: installUrl });
 }

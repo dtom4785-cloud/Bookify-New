@@ -11,7 +11,11 @@ export async function GET(request: Request) {
     const code = searchParams.get('code');
     const hmac = searchParams.get('hmac');
 
+    console.log('[Shopify Callback] Received callback for shop:', shop);
+    console.log('[Shopify Callback] URL:', request.url);
+
     if (!shop || !code || !hmac) {
+        console.error('[Shopify Callback] Missing parameters:', { shop, code, hmac });
         return NextResponse.json({ error: 'Missing parameters' }, { status: 400 });
     }
 
@@ -91,7 +95,11 @@ export async function GET(request: Request) {
         }
 
         // Success - redirect to settings
-        return NextResponse.redirect(new URL('/settings/shopify?success=true', request.url));
+        const appUrl = (process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000').replace(/\/$/, '');
+        const redirectUrl = `${appUrl}/settings/shopify?success=true`;
+
+        console.log('[Shopify Callback] Redirecting to:', redirectUrl);
+        return NextResponse.redirect(redirectUrl);
 
     } catch (error: any) {
         console.error('Shopify Auth Error:', error);

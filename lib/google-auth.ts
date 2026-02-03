@@ -25,10 +25,16 @@ export function setGoogleTokens(tokens: any) {
 }
 
 export function getAuthUrl() {
+    // Ensure no trailing slash on APP_URL
+    const appUrl = (process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000').replace(/\/$/, '');
+    const redirectUri = `${appUrl}/api/auth/google/callback`;
+
+    console.log('[Google Auth] Generating Auth URL with Redirect URI:', redirectUri);
+
     const oauth2Client = new google.auth.OAuth2(
         process.env.GOOGLE_CLIENT_ID,
         process.env.GOOGLE_CLIENT_SECRET,
-        `${process.env.NEXT_PUBLIC_APP_URL}/api/auth/google/callback`
+        redirectUri
     );
 
     const scopes = [
@@ -44,10 +50,15 @@ export function getAuthUrl() {
 }
 
 export async function getTokensFromCode(code: string) {
+    const appUrl = (process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000').replace(/\/$/, '');
+    const redirectUri = `${appUrl}/api/auth/google/callback`;
+
+    console.log('[Google Auth] Exchanging code with Redirect URI:', redirectUri);
+
     const oauth2Client = new google.auth.OAuth2(
         process.env.GOOGLE_CLIENT_ID,
         process.env.GOOGLE_CLIENT_SECRET,
-        `${process.env.NEXT_PUBLIC_APP_URL}/api/auth/google/callback`
+        redirectUri
     );
 
     const { tokens } = await oauth2Client.getToken(code);

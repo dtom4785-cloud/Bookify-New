@@ -473,85 +473,105 @@ export default function AnalyticsPage() {
 
             {/* ===== KPI CARDS (MUST REMAIN) ===== */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                {/* Revenue */}
-                <div className="p-5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm">
-                    <div className="flex justify-between items-start mb-3">
-                        <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">Revenue</p>
-                        <div className={cn(
-                            "flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold",
-                            analytics.revenueChange >= 0
-                                ? "bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400"
-                                : "bg-rose-50 text-rose-600 dark:bg-rose-900/20 dark:text-rose-400"
-                        )}>
-                            {analytics.revenueChange >= 0 ? <TrendingUp size={10} /> : <TrendingDown size={10} />}
-                            {analytics.revenueChange >= 0 ? '+' : ''}{analytics.revenueChange.toFixed(1)}%
+                {/* Revenue - Layered Card */}
+                <div className="relative">
+                    {/* Grey Background Layer */}
+                    <div className="absolute inset-0 translate-x-1 translate-y-1 rounded-xl bg-zinc-200 dark:bg-zinc-800"></div>
+                    {/* White Foreground Layer */}
+                    <div className="relative p-5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm">
+                        <div className="flex justify-between items-start mb-3">
+                            <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">Revenue</p>
+                            <div className={cn(
+                                "flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold",
+                                analytics.revenueChange >= 0
+                                    ? "bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400"
+                                    : "bg-rose-50 text-rose-600 dark:bg-rose-900/20 dark:text-rose-400"
+                            )}>
+                                {analytics.revenueChange >= 0 ? <TrendingUp size={10} /> : <TrendingDown size={10} />}
+                                {analytics.revenueChange >= 0 ? '+' : ''}{analytics.revenueChange.toFixed(1)}%
+                            </div>
                         </div>
+                        <h3 className="text-2xl font-bold text-zinc-900 dark:text-zinc-50 tabular-nums tracking-tight">
+                            {formatCurrency(analytics.totalRevenue)}
+                        </h3>
+                        <p className="text-xs text-zinc-500 mt-1">Gross income · {config.label}</p>
                     </div>
-                    <h3 className="text-2xl font-bold text-zinc-900 dark:text-zinc-50 tabular-nums tracking-tight">
-                        {formatCurrency(analytics.totalRevenue)}
-                    </h3>
-                    <p className="text-xs text-zinc-500 mt-1">Gross income · {config.label}</p>
                 </div>
 
-                {/* Expenses */}
-                <div className="p-5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm">
-                    <div className="flex justify-between items-start mb-3">
-                        <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">Expenses</p>
-                        <div className={cn(
-                            "flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold",
-                            analytics.expenseChange <= 0
-                                ? "bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400"
-                                : "bg-rose-50 text-rose-600 dark:bg-rose-900/20 dark:text-rose-400"
-                        )}>
-                            {analytics.expenseChange <= 0 ? <TrendingDown size={10} /> : <TrendingUp size={10} />}
-                            {analytics.expenseChange >= 0 ? '+' : ''}{analytics.expenseChange.toFixed(1)}%
+                {/* Expenses - Layered Card */}
+                <div className="relative">
+                    {/* Grey Background Layer */}
+                    <div className="absolute inset-0 translate-x-1 translate-y-1 rounded-xl bg-zinc-200 dark:bg-zinc-800"></div>
+                    {/* White Foreground Layer */}
+                    <div className="relative p-5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm">
+                        <div className="flex justify-between items-start mb-3">
+                            <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">Expenses</p>
+                            <div className={cn(
+                                "flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold",
+                                analytics.expenseChange <= 0
+                                    ? "bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400"
+                                    : "bg-rose-50 text-rose-600 dark:bg-rose-900/20 dark:text-rose-400"
+                            )}>
+                                {analytics.expenseChange <= 0 ? <TrendingDown size={10} /> : <TrendingUp size={10} />}
+                                {analytics.expenseChange >= 0 ? '+' : ''}{analytics.expenseChange.toFixed(1)}%
+                            </div>
                         </div>
+                        <h3 className="text-2xl font-bold text-zinc-900 dark:text-zinc-50 tabular-nums tracking-tight">
+                            {formatCurrency(analytics.totalExpenses)}
+                        </h3>
+                        <p className="text-xs text-zinc-500 mt-1">
+                            <span className="text-rose-600 dark:text-rose-400 font-medium">{analytics.expenseRatio.toFixed(1)}%</span> of revenue
+                        </p>
                     </div>
-                    <h3 className="text-2xl font-bold text-zinc-900 dark:text-zinc-50 tabular-nums tracking-tight">
-                        {formatCurrency(analytics.totalExpenses)}
-                    </h3>
-                    <p className="text-xs text-zinc-500 mt-1">
-                        <span className="text-rose-600 dark:text-rose-400 font-medium">{analytics.expenseRatio.toFixed(1)}%</span> of revenue
-                    </p>
                 </div>
 
-                {/* Net Profit - Hero Card */}
-                <div className="p-5 rounded-xl bg-white dark:bg-zinc-900 border-2 border-zinc-900 dark:border-zinc-100 shadow-sm relative overflow-hidden">
-                    <div className="absolute top-0 right-0 p-4 opacity-5">
-                        <DollarSign size={64} />
-                    </div>
-                    <div className="flex justify-between items-start mb-3">
-                        <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">Net Profit</p>
-                        <span className={cn(
-                            "px-2 py-0.5 rounded-full text-[10px] font-bold",
-                            analytics.netProfit >= 0
-                                ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400"
-                                : "bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-400"
+                {/* Net Profit - Hero Card with Layered Design */}
+                <div className="relative">
+                    {/* Grey Background Layer */}
+                    <div className="absolute inset-0 translate-x-1 translate-y-1 rounded-xl bg-zinc-200 dark:bg-zinc-800"></div>
+                    {/* White Foreground Layer */}
+                    <div className="relative p-5 rounded-xl bg-white dark:bg-zinc-900 border-2 border-zinc-900 dark:border-zinc-100 shadow-sm overflow-hidden">
+                        <div className="absolute top-0 right-0 p-4 opacity-5">
+                            <DollarSign size={64} />
+                        </div>
+                        <div className="flex justify-between items-start mb-3">
+                            <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">Net Profit</p>
+                            <span className={cn(
+                                "px-2 py-0.5 rounded-full text-[10px] font-bold",
+                                analytics.netProfit >= 0
+                                    ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400"
+                                    : "bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-400"
+                            )}>
+                                {analytics.profitMargin.toFixed(1)}% margin
+                            </span>
+                        </div>
+                        <h3 className={cn(
+                            "text-2xl font-bold tabular-nums tracking-tight",
+                            analytics.netProfit >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"
                         )}>
-                            {analytics.profitMargin.toFixed(1)}% margin
-                        </span>
+                            {analytics.netProfit < 0 ? '-' : ''}{formatCurrency(analytics.netProfit)}
+                        </h3>
+                        <p className="text-xs text-zinc-500 mt-1">Realized earnings · {config.label}</p>
                     </div>
-                    <h3 className={cn(
-                        "text-2xl font-bold tabular-nums tracking-tight",
-                        analytics.netProfit >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"
-                    )}>
-                        {analytics.netProfit < 0 ? '-' : ''}{formatCurrency(analytics.netProfit)}
-                    </h3>
-                    <p className="text-xs text-zinc-500 mt-1">Realized earnings · {config.label}</p>
                 </div>
 
-                {/* Est Tax */}
-                <div className="p-5 rounded-xl bg-zinc-50 dark:bg-zinc-900/50 border border-dashed border-zinc-300 dark:border-zinc-700">
-                    <div className="flex justify-between items-start mb-3">
-                        <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">Est. Tax (20%)</p>
-                        <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400">
-                            Estimated
-                        </span>
+                {/* Est Tax - Layered Card */}
+                <div className="relative">
+                    {/* Grey Background Layer */}
+                    <div className="absolute inset-0 translate-x-1 translate-y-1 rounded-xl bg-zinc-200 dark:bg-zinc-800"></div>
+                    {/* White Foreground Layer */}
+                    <div className="relative p-5 rounded-xl bg-zinc-50 dark:bg-zinc-900/50 border border-dashed border-zinc-300 dark:border-zinc-700">
+                        <div className="flex justify-between items-start mb-3">
+                            <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">Est. Tax (20%)</p>
+                            <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400">
+                                Estimated
+                            </span>
+                        </div>
+                        <h3 className="text-2xl font-bold text-zinc-600 dark:text-zinc-400 tabular-nums tracking-tight">
+                            {formatCurrency(analytics.estimatedTax)}
+                        </h3>
+                        <p className="text-xs text-zinc-500 mt-1">Set aside for EOY filing</p>
                     </div>
-                    <h3 className="text-2xl font-bold text-zinc-600 dark:text-zinc-400 tabular-nums tracking-tight">
-                        {formatCurrency(analytics.estimatedTax)}
-                    </h3>
-                    <p className="text-xs text-zinc-500 mt-1">Set aside for EOY filing</p>
                 </div>
             </div>
 
@@ -561,38 +581,38 @@ export default function AnalyticsPage() {
                 {/* Left Column: Charts */}
                 <div className="col-span-12 lg:col-span-8 space-y-6">
 
-                    {/* Revenue vs Expenses Chart */}
+                    {/* Financial Performance (Cashflow Style) */}
                     <div className="p-6 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm">
                         <div className="flex justify-between items-start mb-6">
                             <div>
-                                <h3 className="font-bold text-lg text-zinc-900 dark:text-zinc-50">Performance Trends</h3>
-                                <p className="text-xs text-zinc-500 mt-0.5">Revenue vs Expenses · {config.label}</p>
+                                <h3 className="font-bold text-lg text-zinc-900 dark:text-zinc-50">Financial Performance</h3>
+                                <p className="text-xs text-zinc-500 mt-0.5">Cashflow overview · {config.label}</p>
                             </div>
-                            <div className="flex gap-4">
-                                <div className="flex items-center gap-2">
-                                    <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                                    <span className="text-xs font-medium text-zinc-500">Revenue</span>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                    <span className="w-2 h-2 rounded-full bg-rose-500" />
-                                    <span className="text-xs font-medium text-zinc-500">Expenses</span>
-                                </div>
+                            <div className="flex items-center gap-1 px-2 py-1 rounded bg-emerald-50 dark:bg-emerald-900/20">
+                                <TrendingUp size={12} className="text-emerald-600 dark:text-emerald-400" />
+                                <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                                    {analytics.revenueChange >= 0 ? '+' : ''}{analytics.revenueChange.toFixed(0)}%
+                                </span>
                             </div>
                         </div>
-                        <div className="h-[320px] w-full">
+
+                        {/* Main Value */}
+                        <div className="mb-6">
+                            <h2 className="text-3xl font-bold text-zinc-900 dark:text-zinc-50 tabular-nums">
+                                {formatCurrency(analytics.netProfit)}
+                            </h2>
+                        </div>
+
+                        <div className="h-[280px] w-full">
                             <ResponsiveContainer width="100%" height="100%">
                                 <AreaChart data={analytics.dailyData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                                     <defs>
-                                        <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="5%" stopColor="#10b981" stopOpacity={0.15} />
-                                            <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
-                                        </linearGradient>
-                                        <linearGradient id="colorExpense" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="5%" stopColor="#ef4444" stopOpacity={0.15} />
-                                            <stop offset="95%" stopColor="#ef4444" stopOpacity={0} />
+                                        <linearGradient id="cashflowGradient" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="5%" stopColor="#60a5fa" stopOpacity={0.3} />
+                                            <stop offset="95%" stopColor="#60a5fa" stopOpacity={0.05} />
                                         </linearGradient>
                                     </defs>
-                                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e4e4e7" opacity={0.5} />
+                                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e4e4e7" opacity={0.3} />
                                     <XAxis
                                         dataKey="date"
                                         axisLine={false}
@@ -610,17 +630,41 @@ export default function AnalyticsPage() {
                                         tickFormatter={v => v >= 1000 ? `$${(v / 1000).toFixed(0)}k` : `$${v}`}
                                     />
                                     <Tooltip
-                                        contentStyle={{
-                                            borderRadius: '8px',
-                                            border: '1px solid #e4e4e7',
-                                            boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.05)',
-                                            padding: '8px 12px',
-                                            fontSize: '12px',
+                                        content={({ active, payload }) => {
+                                            if (active && payload && payload.length) {
+                                                const data = payload[0].payload;
+                                                return (
+                                                    <div className="bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-lg shadow-lg p-3">
+                                                        <p className="text-xs font-semibold text-zinc-500 mb-2">{data.date}</p>
+                                                        <div className="space-y-1">
+                                                            <div className="flex justify-between gap-4">
+                                                                <span className="text-xs text-zinc-600 dark:text-zinc-400">Balance</span>
+                                                                <span className="text-xs font-bold text-zinc-900 dark:text-zinc-50">{formatCurrency(data.profit)}</span>
+                                                            </div>
+                                                            <div className="flex justify-between gap-4">
+                                                                <span className="text-xs text-zinc-600 dark:text-zinc-400">Inflows</span>
+                                                                <span className="text-xs font-bold text-emerald-600">{formatCurrency(data.income)}</span>
+                                                            </div>
+                                                            <div className="flex justify-between gap-4">
+                                                                <span className="text-xs text-zinc-600 dark:text-zinc-400">Outflows</span>
+                                                                <span className="text-xs font-bold text-rose-600">{formatCurrency(data.expense)}</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                );
+                                            }
+                                            return null;
                                         }}
-                                        formatter={(value: any, name: any) => [formatCurrency(value), name === 'income' ? 'Total Revenue' : 'Total Expenses']}
                                     />
-                                    <Area type="monotone" dataKey="income" stroke="#10b981" strokeWidth={2} fill="url(#colorRevenue)" name="income" />
-                                    <Area type="monotone" dataKey="expense" stroke="#ef4444" strokeWidth={2} fill="url(#colorExpense)" name="expense" />
+                                    <Area
+                                        type="natural"
+                                        dataKey="profit"
+                                        stroke="#60a5fa"
+                                        strokeWidth={2.5}
+                                        fill="url(#cashflowGradient)"
+                                        dot={false}
+                                        activeDot={{ r: 5, fill: "#60a5fa", stroke: "#fff", strokeWidth: 2 }}
+                                    />
                                 </AreaChart>
                             </ResponsiveContainer>
                         </div>
