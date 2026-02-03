@@ -80,12 +80,44 @@ export default function LoginPage() {
                         }
                     }
                 });
+
+                // Handle duplicate user error specifically
+                if (error?.message?.includes('User already registered') || error?.status === 400 && error?.message?.includes('already registered')) {
+                    setError("Account already exists. Please login instead.");
+                    setIsSignUp(false); // Force switch to login
+                    setIsLoading(false);
+                    return;
+                }
+
                 if (error) throw error;
                 // Show themed success modal instead of alert
                 setShowSuccessModal(true);
                 setIsLoading(false);
             } else {
                 const { error } = await supabase.auth.signInWithPassword({ email, password });
+
+                // Handle unconfirmed email error
+                if (error?.message?.includes('Email not confirmed')) {
+                    // Resend confirmation email
+                    const { error: resendError } = await supabase.auth.resend({
+                        type: 'signup',
+                        email,
+                        options: {
+                            emailRedirectTo: `${window.location.origin}/api/auth/callback`
+                        }
+                    });
+
+                    if (resendError) {
+                        setError("Email not confirmed. Failed to resend link. Please try again.");
+                    } else {
+                        // Show success modal for resend
+                        setShowSuccessModal(true);
+                        setError("");
+                    }
+                    setIsLoading(false);
+                    return;
+                }
+
                 if (error) throw error;
 
                 // Get user to check onboarding status
