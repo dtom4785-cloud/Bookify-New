@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import Image from "next/image";
-import { Mail, Lock, Eye, EyeOff, Loader2, ChevronLeft, ChevronRight, CheckCircle, X } from "lucide-react";
+import { Mail, Lock, Eye, EyeOff, Loader2, ChevronLeft, ChevronRight, CheckCircle, X, User } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 export default function LoginPage() {
@@ -14,6 +14,7 @@ export default function LoginPage() {
     const [isSignUp, setIsSignUp] = useState(false);
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+    const [fullName, setFullName] = useState(""); // Added Full Name
     const [error, setError] = useState("");
     const [currentSlide, setCurrentSlide] = useState(0);
     const [showSuccessModal, setShowSuccessModal] = useState(false);
@@ -72,7 +73,12 @@ export default function LoginPage() {
                 const { error } = await supabase.auth.signUp({
                     email,
                     password,
-                    options: { emailRedirectTo: `${window.location.origin}/api/auth/callback` }
+                    options: {
+                        emailRedirectTo: `${window.location.origin}/api/auth/callback`,
+                        data: {
+                            full_name: fullName
+                        }
+                    }
                 });
                 if (error) throw error;
                 // Show themed success modal instead of alert
@@ -81,7 +87,14 @@ export default function LoginPage() {
             } else {
                 const { error } = await supabase.auth.signInWithPassword({ email, password });
                 if (error) throw error;
-                router.push("/onboarding");
+
+                // Get user to check onboarding status
+                const { data: { user } } = await supabase.auth.getUser();
+                if (user?.user_metadata?.onboarding_completed) {
+                    router.push("/dashboard");
+                } else {
+                    router.push("/onboarding");
+                }
                 router.refresh();
             }
         } catch (err: any) {
@@ -220,12 +233,12 @@ export default function LoginPage() {
             {/* --- RIGHT SIDE: Login Form --- */}
             <div className="w-full lg:w-1/2 flex flex-col items-center justify-center p-8 lg:p-16 relative">
 
-                {/* Logo Top Right (Desktop) */}
-                <div className="absolute top-8 right-8 hidden lg:block">
+                {/* Logo Top Right (Desktop) - BIGGER */}
+                <div className="absolute top-6 right-8 hidden lg:block">
                     <img
                         src="https://ik.imagekit.io/o4knhlrim/Untitled_design__1_-removebg-preview.png?updatedAt=1769375711260"
                         alt="Bookify"
-                        className="h-10 object-contain"
+                        className="h-20 object-contain"
                     />
                 </div>
 
@@ -239,12 +252,12 @@ export default function LoginPage() {
                 ) : (
                     <div className="w-full max-w-md">
 
-                        {/* Mobile Logo Centered */}
+                        {/* Mobile Logo Centered - BIGGER */}
                         <div className="flex justify-center mb-10 lg:hidden">
                             <img
                                 src="https://ik.imagekit.io/o4knhlrim/Untitled_design__1_-removebg-preview.png?updatedAt=1769375711260"
                                 alt="Bookify"
-                                className="h-12 object-contain"
+                                className="h-20 object-contain"
                             />
                         </div>
 
@@ -265,6 +278,29 @@ export default function LoginPage() {
                         )}
 
                         <form onSubmit={handleEmailAuth} className="space-y-5">
+
+                            {/* Full Name - Only for Sign Up */}
+                            <AnimatePresence>
+                                {isSignUp && (
+                                    <motion.div
+                                        initial={{ opacity: 0, height: 0, marginBottom: 0 }}
+                                        animate={{ opacity: 1, height: 'auto', marginBottom: 20 }}
+                                        exit={{ opacity: 0, height: 0, marginBottom: 0 }}
+                                        className="relative overflow-hidden"
+                                    >
+                                        <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                                        <input
+                                            type="text"
+                                            value={fullName}
+                                            onChange={(e) => setFullName(e.target.value)}
+                                            placeholder="Full Name"
+                                            required={isSignUp}
+                                            className="w-full pl-12 pr-4 py-4 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all text-gray-900 placeholder:text-gray-400 tracking-tight"
+                                        />
+                                    </motion.div>
+                                )}
+                            </AnimatePresence>
+
                             {/* Email */}
                             <div className="relative">
                                 <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
