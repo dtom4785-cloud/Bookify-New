@@ -7,7 +7,8 @@ import { cn } from "@/lib/utils";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
     const pathname = usePathname();
-    const isAuthPage = pathname?.startsWith("/login") || pathname?.startsWith("/auth") || pathname?.startsWith("/onboarding");
+    // Fullscreen pages: landing, login, auth callbacks, onboarding
+    const isAuthPage = pathname === "/" || pathname?.startsWith("/login") || pathname?.startsWith("/auth") || pathname?.startsWith("/onboarding");
 
     const isFullWidth = pathname?.includes('/settings/shopify') || pathname?.includes('/accounting') || pathname?.includes('/tax');
 
