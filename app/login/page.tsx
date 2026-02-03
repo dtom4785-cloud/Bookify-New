@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import Image from "next/image";
@@ -14,6 +14,13 @@ export default function LoginPage() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
+
+    // Check for error in URL (e.g. from OAuth callback failure)
+    useEffect(() => {
+        const params = new URLSearchParams(window.location.search);
+        const errorMsg = params.get("error");
+        if (errorMsg) setError(errorMsg);
+    }, []);
 
     const handleGoogleLogin = async () => {
         setIsLoading(true);
