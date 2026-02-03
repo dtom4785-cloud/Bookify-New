@@ -81,10 +81,33 @@ export default function LoginPage() {
                     }
                 });
 
-                // Handle duplicate user error specifically
-                if (error?.message?.includes('User already registered') || error?.status === 400 && error?.message?.includes('already registered')) {
-                    setError("Account already exists. Please login instead.");
-                    setIsSignUp(false); // Force switch to login
+                // Handle duplicate user error: Switch to login and try verifying password immediately
+                if (error?.message?.includes('User already registered') || (error?.status === 400 && error?.message?.includes('already registered'))) {
+                    // Switch to login mode
+                    setIsSignUp(false);
+
+                    // Attempt to verify password immediately since specific duplicate error means user exists
+                    const { error: loginError } = await supabase.auth.signInWithPassword({ email, password });
+
+                    if (loginError) {
+                        // Password likely wrong
+                        setError("It looks like you already have an account. Please enter your correct password.");
+                        setIsLoading(false);
+                        return;
+                    }
+
+                    // Password was correct! Now FORCE the magic link flow as requested
+                    await supabase.auth.signOut(); // Ensure we don't keep the password session
+                    const { error: otpError } = await supabase.auth.signInWithOtp({
+                        email,
+                        options: {
+                            emailRedirectTo: `${window.location.origin}/api/auth/callback`
+                        }
+                    });
+
+                    if (otpError) throw otpError;
+
+                    setShowSuccessModal(true);
                     setIsLoading(false);
                     return;
                 }
@@ -120,14 +143,21 @@ export default function LoginPage() {
 
                 if (error) throw error;
 
-                // Get user to check onboarding status
-                const { data: { user } } = await supabase.auth.getUser();
-                if (user?.user_metadata?.onboarding_completed) {
-                    router.push("/dashboard");
-                } else {
-                    router.push("/onboarding");
-                }
-                router.refresh();
+                // Password verified. FORCE Magic Link Flow.
+                // We sign out the password-based session and send a magic link.
+                await supabase.auth.signOut();
+
+                const { error: otpError } = await supabase.auth.signInWithOtp({
+                    email,
+                    options: {
+                        emailRedirectTo: `${window.location.origin}/api/auth/callback`
+                    }
+                });
+
+                if (otpError) throw otpError;
+
+                setShowSuccessModal(true);
+                setIsLoading(false);
             }
         } catch (err: any) {
             setError(err.message || "Authentication failed");
