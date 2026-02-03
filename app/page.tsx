@@ -15,16 +15,17 @@ import Pricing from '@/components/landing/Pricing';
 import FAQ from '@/components/landing/FAQ';
 import BottomCTA from '@/components/landing/BottomCTA';
 import Footer from '@/components/landing/Footer';
-import WaitlistModal from '@/components/landing/WaitlistModal';
 import About from '@/components/landing/About';
 import CustomCursor from '@/components/landing/CustomCursor';
 
 export default function LandingPage() {
     const router = useRouter();
-    const [isWaitlistOpen, setIsWaitlistOpen] = useState(false);
     const [currentView, setCurrentView] = useState<'home' | 'about'>('home');
 
-    const openWaitlist = () => setIsWaitlistOpen(true);
+    // Redirect to login page instead of opening waitlist
+    const handleGetStarted = () => {
+        router.push('/login');
+    };
 
     const navigateToHome = () => {
         setCurrentView('home');
@@ -39,13 +40,11 @@ export default function LandingPage() {
     const handleNavClick = (sectionId: string) => {
         if (currentView === 'about') {
             setCurrentView('home');
-            // Allow state update to flush before scrolling
             setTimeout(() => {
                 const el = document.getElementById(sectionId);
                 if (el) el.scrollIntoView({ behavior: 'smooth' });
             }, 100);
         }
-        // If already on home, standard anchor behavior in Navbar handles it
     };
 
     // Inject global style for custom cursor on this page ONLY
@@ -58,7 +57,6 @@ export default function LandingPage() {
           cursor: none !important;
         }
       }
-      /* Custom scrollbar */
       ::-webkit-scrollbar { width: 8px; }
       ::-webkit-scrollbar-track { background: #fff; }
       ::-webkit-scrollbar-thumb { background: #e5e7eb; border-radius: 4px; }
@@ -72,14 +70,12 @@ export default function LandingPage() {
     }, []);
 
     return (
-        <div className="relative min-h-screen bg-white text-[#111827] overflow-x-hidden font-sans selection:bg-pink-100">
+        <div className="relative min-h-screen bg-white text-[#111827] font-sans selection:bg-pink-100 overflow-y-auto overflow-x-hidden">
 
             <CustomCursor />
 
-            <WaitlistModal isOpen={isWaitlistOpen} onClose={() => setIsWaitlistOpen(false)} />
-
             <Navbar
-                onJoinWaitlist={openWaitlist}
+                onJoinWaitlist={handleGetStarted}
                 onNavigate={handleNavClick}
                 currentView={currentView}
             />
@@ -93,18 +89,9 @@ export default function LandingPage() {
 
                         {/* Background Effects for Hero Only */}
                         <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
-
-                            {/* Layer 1: Base Breath (Out) - Lighter Sky Blue Radial */}
                             <div className="absolute inset-0 bg-[radial-gradient(ellipse_100%_100%_at_50%_0%,var(--tw-gradient-stops))] from-sky-300 via-sky-100 to-white" />
-
-                            {/* Layer 2: Active Breath (In) - Pink Radial Overlay */}
-                            {/* Uses animate-breathe to fade in (opacity 1) at 50% and out (opacity 0) at 0%/100% */}
                             <div className="absolute inset-0 bg-[radial-gradient(ellipse_100%_100%_at_50%_0%,var(--tw-gradient-stops))] from-pink-300 via-pink-100 to-white animate-breathe" />
-
-                            {/* Secondary static glow - Soft white highlight to keep top airy */}
                             <div className="absolute top-0 left-0 right-0 h-[45vh] bg-gradient-to-b from-white/30 to-transparent" />
-
-                            {/* Bottom fade to white for smooth transition to next section */}
                             <div
                                 className="absolute bottom-0 left-0 right-0 h-48 bg-gradient-to-t from-white via-white/80 to-transparent backdrop-blur-xl"
                                 style={{
@@ -116,7 +103,7 @@ export default function LandingPage() {
 
                         {/* Hero Content */}
                         <main id="home" className="relative z-10 flex flex-col items-center w-full pt-28 pb-10 px-4 md:px-6 max-w-[1440px] mx-auto scroll-mt-20">
-                            <Hero onJoinWaitlist={openWaitlist} />
+                            <Hero onJoinWaitlist={handleGetStarted} />
                         </main>
                     </div>
 
@@ -150,14 +137,14 @@ export default function LandingPage() {
                             <Stats />
 
                             <div id="pricing" className="scroll-mt-32 w-full">
-                                <Pricing onJoinWaitlist={openWaitlist} />
+                                <Pricing onJoinWaitlist={handleGetStarted} />
                             </div>
 
                             <div id="faq" className="scroll-mt-32 w-full">
                                 <FAQ />
                             </div>
 
-                            <BottomCTA onJoinWaitlist={openWaitlist} />
+                            <BottomCTA onJoinWaitlist={handleGetStarted} />
                         </div>
                     </div>
                 </>
