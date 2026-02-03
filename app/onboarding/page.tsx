@@ -91,12 +91,10 @@ export default function OnboardingPage() {
 
                 {/* Logo */}
                 <div className="flex items-center gap-3 mb-12">
-                    <Image
-                        src="/bookify-logo.png"
+                    <img
+                        src="https://ik.imagekit.io/o4knhlrim/Untitled_design__1_-removebg-preview.png?updatedAt=1769375711260"
                         alt="Bookify"
-                        width={120}
-                        height={120}
-                        className="object-contain"
+                        className="h-12 object-contain"
                     />
                 </div>
 

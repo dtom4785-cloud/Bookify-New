@@ -39,7 +39,7 @@ export function Header() {
         await supabase.auth.signOut();
         setIsProfileOpen(false);
         setUser(null);
-        router.push('/login');
+        window.location.href = '/login';
     };
 
     return (

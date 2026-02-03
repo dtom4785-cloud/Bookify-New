@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import Image from "next/image";
-import { Mail, Lock, Eye, EyeOff, Loader2, ChevronLeft, ChevronRight } from "lucide-react";
+import { Mail, Lock, Eye, EyeOff, Loader2, ChevronLeft, ChevronRight, CheckCircle, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 export default function LoginPage() {
@@ -16,6 +16,7 @@ export default function LoginPage() {
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
     const [currentSlide, setCurrentSlide] = useState(0);
+    const [showSuccessModal, setShowSuccessModal] = useState(false);
 
     // Slides Content
     const slides = [
@@ -27,7 +28,7 @@ export default function LoginPage() {
         },
         {
             type: "image",
-            src: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=2670&auto=format&fit=crop", // Elegant finance dashboard placeholder
+            src: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=2670&auto=format&fit=crop",
             title: "Visual Financial Clarity",
             subtitle: "See your profit, loss, and expenses at a glance."
         }
@@ -74,8 +75,9 @@ export default function LoginPage() {
                     options: { emailRedirectTo: `${window.location.origin}/api/auth/callback` }
                 });
                 if (error) throw error;
-                // Don't set loading false, keeping success state or directions
-                alert("Check your email for the confirmation link!");
+                // Show themed success modal instead of alert
+                setShowSuccessModal(true);
+                setIsLoading(false);
             } else {
                 const { error } = await supabase.auth.signInWithPassword({ email, password });
                 if (error) throw error;
@@ -90,6 +92,62 @@ export default function LoginPage() {
 
     return (
         <div className="min-h-screen flex bg-white font-sans">
+
+            {/* Success Modal */}
+            <AnimatePresence>
+                {showSuccessModal && (
+                    <>
+                        <motion.div
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50"
+                            onClick={() => setShowSuccessModal(false)}
+                        />
+                        <motion.div
+                            initial={{ opacity: 0, scale: 0.9, y: 20 }}
+                            animate={{ opacity: 1, scale: 1, y: 0 }}
+                            exit={{ opacity: 0, scale: 0.9, y: 20 }}
+                            className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-full max-w-md bg-white rounded-2xl shadow-2xl p-8 text-center"
+                        >
+                            <button
+                                onClick={() => setShowSuccessModal(false)}
+                                className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition-colors"
+                            >
+                                <X size={20} />
+                            </button>
+
+                            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                                <CheckCircle className="w-8 h-8 text-green-600" />
+                            </div>
+
+                            <h2 className="text-2xl font-bold text-gray-900 mb-2 tracking-tight">Check your inbox!</h2>
+                            <p className="text-gray-500 mb-6 tracking-tight">
+                                We've sent a magic link to <span className="font-semibold text-gray-700">{email}</span>.
+                                Click the link to verify your account and get started.
+                            </p>
+
+                            <div className="flex flex-col gap-3">
+                                <button
+                                    onClick={() => setShowSuccessModal(false)}
+                                    className="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 rounded-xl transition-all shadow-lg shadow-blue-500/20"
+                                >
+                                    Got it
+                                </button>
+                                <button
+                                    onClick={() => {
+                                        setShowSuccessModal(false);
+                                        setIsSignUp(false);
+                                    }}
+                                    className="text-sm text-gray-500 hover:text-gray-700 transition-colors"
+                                >
+                                    Back to Login
+                                </button>
+                            </div>
+                        </motion.div>
+                    </>
+                )}
+            </AnimatePresence>
 
             {/* --- LEFT SIDE: Visual Carousel --- */}
             <div className="hidden lg:flex w-1/2 bg-[#F8FAFC] flex-col relative overflow-hidden">
@@ -164,12 +222,10 @@ export default function LoginPage() {
 
                 {/* Logo Top Right (Desktop) */}
                 <div className="absolute top-8 right-8 hidden lg:block">
-                    <Image
-                        src="/bookify-logo.png"
+                    <img
+                        src="https://ik.imagekit.io/o4knhlrim/Untitled_design__1_-removebg-preview.png?updatedAt=1769375711260"
                         alt="Bookify"
-                        width={100}
-                        height={40}
-                        className="object-contain"
+                        className="h-10 object-contain"
                     />
                 </div>
 
@@ -185,12 +241,10 @@ export default function LoginPage() {
 
                         {/* Mobile Logo Centered */}
                         <div className="flex justify-center mb-10 lg:hidden">
-                            <Image
-                                src="/bookify-logo.png"
+                            <img
+                                src="https://ik.imagekit.io/o4knhlrim/Untitled_design__1_-removebg-preview.png?updatedAt=1769375711260"
                                 alt="Bookify"
-                                width={120}
-                                height={120}
-                                className="object-contain"
+                                className="h-12 object-contain"
                             />
                         </div>
 

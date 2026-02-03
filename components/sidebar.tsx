@@ -76,7 +76,7 @@ export function Sidebar() {
                             transition={{ duration: 0.2 }}
                             className="relative w-full h-full"
                         >
-                            <img src="https://ik.imagekit.io/o4knhlrim/Untitled_design__1_-removebg-preview.png" alt="Bookify" className="w-full h-full object-contain dark:invert" />
+                            <img src="https://ik.imagekit.io/o4knhlrim/Untitled_design__1_-removebg-preview.png?updatedAt=1769375711260" alt="Bookify" className="w-full h-full object-contain dark:invert" />
                         </motion.div>
                     ) : (
                         <div className="w-10 h-10 bg-black dark:bg-white text-white dark:text-black rounded-xl flex items-center justify-center shadow-lg shadow-black/20 shrink-0">
