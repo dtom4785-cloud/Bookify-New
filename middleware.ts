@@ -37,7 +37,21 @@ export async function middleware(request: NextRequest) {
             }
         )
 
-        await supabase.auth.getUser()
+        const { data: { user } } = await supabase.auth.getUser()
+
+        // Auth Protection & Redirects
+        if (user) {
+            // If user is logged in and trying to access landing page or login, go to dashboard
+            if (request.nextUrl.pathname === '/' || request.nextUrl.pathname === '/login') {
+                return NextResponse.redirect(new URL('/dashboard', request.url))
+            }
+        } else {
+            // If user is NOT logged in and trying to access protected routes
+            if (request.nextUrl.pathname.startsWith('/dashboard') || request.nextUrl.pathname.startsWith('/onboarding')) {
+                return NextResponse.redirect(new URL('/login', request.url))
+            }
+        }
+
     } catch (e) {
         console.error("Middleware: Error creating Supabase client or getting user", e);
     }
