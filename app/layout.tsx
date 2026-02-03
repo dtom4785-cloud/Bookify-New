@@ -19,7 +19,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${inter.className} h-screen overflow-hidden bg-background text-foreground`}>
+      <body className={`${inter.className} bg-background text-foreground`}>
         <GoogleOAuthProvider clientId="115584276541-oc11ps3ngi5tdv50dnniv9lqu30be366.apps.googleusercontent.com">
           <ThemeProvider
             attribute="class"
