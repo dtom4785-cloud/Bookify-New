@@ -13,7 +13,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     const isFullWidth = pathname?.includes('/settings/shopify') || pathname?.includes('/accounting') || pathname?.includes('/tax');
 
     if (isAuthPage) {
-        return <main className="h-screen overflow-hidden">{children}</main>;
+        return <main className="min-h-screen overflow-y-auto">{children}</main>;
     }
 
     return (
