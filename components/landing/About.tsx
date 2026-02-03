@@ -1,3 +1,5 @@
+"use client";
+
 import React from 'react';
 import { ArrowLeft, Target, Zap, Shield } from 'lucide-react';
 import { useEffect } from 'react';

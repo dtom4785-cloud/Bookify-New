@@ -1,3 +1,5 @@
+"use client";
+
 import React from 'react';
 import { LayoutGrid, Twitter, Facebook, Instagram, Linkedin } from 'lucide-react';
 

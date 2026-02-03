@@ -1,3 +1,5 @@
+"use client";
+
 import React from 'react';
 import { PieChart, TrendingUp, LineChart } from 'lucide-react';
 

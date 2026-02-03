@@ -1,3 +1,5 @@
+"use client";
+
 import React from 'react';
 import HeroVisual from './HeroVisual';
 import { ArrowRight } from 'lucide-react';

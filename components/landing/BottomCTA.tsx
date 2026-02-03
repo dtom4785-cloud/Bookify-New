@@ -1,3 +1,5 @@
+"use client";
+
 import React from 'react';
 import { ArrowRight, Wallet, ShieldCheck } from 'lucide-react';
 
