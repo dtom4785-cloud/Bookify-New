@@ -162,31 +162,47 @@ export default function LoginPage() {
             {/* --- RIGHT SIDE: Login Form --- */}
             <div className="w-full lg:w-1/2 flex flex-col items-center justify-center p-8 lg:p-16 relative">
 
+                {/* Logo Top Right (Desktop) */}
+                <div className="absolute top-8 right-8 hidden lg:block">
+                    <Image
+                        src="/bookify-logo.png"
+                        alt="Bookify"
+                        width={100}
+                        height={40}
+                        className="object-contain"
+                    />
+                </div>
+
                 {isLoading ? (
                     <div className="flex flex-col items-center justify-center space-y-4 animate-in fade-in duration-500">
                         <div className="w-16 h-16 border-4 border-blue-500/30 border-t-blue-500 rounded-full animate-spin"></div>
-                        <p className="text-gray-500 font-medium">
+                        <p className="text-gray-500 font-medium tracking-tight">
                             {isSignUp ? "Creating your account..." : "Signing you in..."}
                         </p>
                     </div>
                 ) : (
                     <div className="w-full max-w-md">
 
-                        {/* Logo Centered & Bigger */}
-                        <div className="flex justify-center mb-10">
+                        {/* Mobile Logo Centered */}
+                        <div className="flex justify-center mb-10 lg:hidden">
                             <Image
                                 src="/bookify-logo.png"
                                 alt="Bookify"
-                                width={200}
-                                height={200}
+                                width={120}
+                                height={120}
                                 className="object-contain"
                             />
                         </div>
 
-                        <div className="text-center mb-10">
-                            <h1 className="text-3xl font-bold text-gray-900 mb-2">Welcome!</h1>
-                            <p className="text-gray-500">Start managing your finance faster and better</p>
-                        </div>
+                        <motion.div
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.5 }}
+                            className="text-center mb-10"
+                        >
+                            <h1 className="text-3xl font-semibold text-gray-900 mb-2 tracking-tight">Welcome!</h1>
+                            <p className="text-gray-500 tracking-tight">Start managing your finance faster and better</p>
+                        </motion.div>
 
                         {error && (
                             <div className={`p-4 rounded-xl mb-6 text-sm font-medium ${error.includes("Check your email") ? "bg-green-50 text-green-600" : "bg-red-50 text-red-600"}`}>
@@ -202,9 +218,9 @@ export default function LoginPage() {
                                     type="email"
                                     value={email}
                                     onChange={(e) => setEmail(e.target.value)}
-                                    placeholder="you@example.com"
+                                    placeholder={isSignUp ? "you@example.com" : "Enter your email"}
                                     required
-                                    className="w-full pl-12 pr-4 py-4 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all text-gray-900 placeholder:text-gray-400"
+                                    className="w-full pl-12 pr-4 py-4 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all text-gray-900 placeholder:text-gray-400 tracking-tight"
                                 />
                             </div>
 
@@ -215,10 +231,10 @@ export default function LoginPage() {
                                     type={showPassword ? "text" : "password"}
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
-                                    placeholder="At least 8 characters"
+                                    placeholder={isSignUp ? "At least 8 characters" : "Enter your password"}
                                     required
-                                    minLength={8}
-                                    className="w-full pl-12 pr-12 py-4 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all text-gray-900 placeholder:text-gray-400"
+                                    minLength={isSignUp ? 8 : 1}
+                                    className="w-full pl-12 pr-12 py-4 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all text-gray-900 placeholder:text-gray-400 tracking-tight"
                                 />
                                 <button
                                     type="button"
@@ -232,7 +248,7 @@ export default function LoginPage() {
                             {/* Forgot Password */}
                             {!isSignUp && (
                                 <div className="text-right">
-                                    <button type="button" className="text-sm text-blue-500 hover:text-blue-600 font-medium">
+                                    <button type="button" className="text-sm text-blue-500 hover:text-blue-600 font-medium tracking-tight">
                                         Forgot password?
                                     </button>
                                 </div>
@@ -242,7 +258,7 @@ export default function LoginPage() {
                             <button
                                 type="submit"
                                 disabled={isLoading}
-                                className="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold py-4 rounded-xl transition-all shadow-lg shadow-blue-500/20 active:scale-[0.99] disabled:opacity-70 flex items-center justify-center gap-2"
+                                className="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold py-4 rounded-xl transition-all shadow-lg shadow-blue-500/20 active:scale-[0.99] disabled:opacity-70 flex items-center justify-center gap-2 tracking-tight"
                             >
                                 {isLoading && <Loader2 className="animate-spin w-5 h-5" />}
                                 {isLoading ? "Processing..." : isSignUp ? "Sign Up" : "Login"}
@@ -252,7 +268,7 @@ export default function LoginPage() {
                         {/* Divider */}
                         <div className="flex items-center gap-4 my-8">
                             <div className="flex-1 h-px bg-gray-200"></div>
-                            <span className="text-gray-400 text-sm">or</span>
+                            <span className="text-gray-400 text-sm tracking-tight">or</span>
                             <div className="flex-1 h-px bg-gray-200"></div>
                         </div>
 
@@ -261,7 +277,7 @@ export default function LoginPage() {
                             <button
                                 onClick={handleGoogleLogin}
                                 disabled={isLoading}
-                                className="flex-1 flex items-center justify-center gap-3 py-3 px-4 border border-gray-200 rounded-xl hover:bg-gray-50 transition-all font-medium text-gray-700"
+                                className="flex-1 flex items-center justify-center gap-3 py-3 px-4 border border-gray-200 rounded-xl hover:bg-gray-50 transition-all font-medium text-gray-700 tracking-tight"
                             >
                                 <svg className="w-5 h-5" viewBox="0 0 24 24">
                                     <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
@@ -273,7 +289,7 @@ export default function LoginPage() {
                             </button>
                             <button
                                 disabled
-                                className="flex-1 flex items-center justify-center gap-3 py-3 px-4 border border-gray-200 rounded-xl hover:bg-gray-50 transition-all font-medium text-gray-700 opacity-50 cursor-not-allowed"
+                                className="flex-1 flex items-center justify-center gap-3 py-3 px-4 border border-gray-200 rounded-xl hover:bg-gray-50 transition-all font-medium text-gray-700 opacity-50 cursor-not-allowed tracking-tight"
                             >
                                 <svg className="w-5 h-5" fill="#1877F2" viewBox="0 0 24 24">
                                     <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
@@ -283,7 +299,7 @@ export default function LoginPage() {
                         </div>
 
                         {/* Toggle Sign Up / Sign In */}
-                        <p className="text-center mt-8 text-gray-500">
+                        <p className="text-center mt-8 text-gray-500 tracking-tight">
                             {isSignUp ? "Already have an account?" : "Don't you have an account?"}{" "}
                             <button
                                 onClick={() => { setIsSignUp(!isSignUp); setError(""); }}
@@ -296,7 +312,7 @@ export default function LoginPage() {
                 )}
 
                 {/* Footer */}
-                {!isLoading && <p className="mt-8 text-xs text-gray-400">© 2026 ALL RIGHTS RESERVED - BOOKIFY</p>}
+                {!isLoading && <p className="mt-8 text-xs text-gray-400 tracking-tight">© 2026 ALL RIGHTS RESERVED - BOOKIFY</p>}
             </div>
         </div>
     );

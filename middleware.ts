@@ -41,8 +41,8 @@ export async function middleware(request: NextRequest) {
 
         // Auth Protection & Redirects
         if (user) {
-            // If user is logged in and trying to access login, go to dashboard
-            if (request.nextUrl.pathname === '/login') {
+            // If user is logged in and trying to access landing page or login, go to dashboard
+            if (request.nextUrl.pathname === '/' || request.nextUrl.pathname === '/login') {
                 return NextResponse.redirect(new URL('/dashboard', request.url));
             }
         } else {
