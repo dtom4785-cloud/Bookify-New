@@ -1,71 +1,163 @@
-import Link from "next/link";
-import { ArrowRight, CheckCircle } from "lucide-react";
+"use client";
+
+import React, { useState } from 'react';
+import { useRouter } from 'next/navigation';
+
+// Landing Components
+import Navbar from '@/components/landing/Navbar';
+import Hero from '@/components/landing/Hero';
+import Logos from '@/components/landing/Logos';
+import FeaturesGrid from '@/components/landing/FeaturesGrid';
+import FeatureSplit from '@/components/landing/FeatureSplit';
+import Integrations from '@/components/landing/Integrations';
+import Stats from '@/components/landing/Stats';
+import Pricing from '@/components/landing/Pricing';
+import FAQ from '@/components/landing/FAQ';
+import BottomCTA from '@/components/landing/BottomCTA';
+import Footer from '@/components/landing/Footer';
+import About from '@/components/landing/About';
+import CustomCursor from '@/components/landing/CustomCursor';
 
 export default function LandingPage() {
+    const router = useRouter();
+    const [currentView, setCurrentView] = useState<'home' | 'about'>('home');
+
+    // "Get Started" / "Join Waitlist" -> Go to Sign Up
+    const handleGetStarted = () => {
+        router.push('/login');
+    };
+
+    const navigateToHome = () => {
+        setCurrentView('home');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    const navigateToAbout = () => {
+        setCurrentView('about');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    const handleNavClick = (sectionId: string) => {
+        if (currentView === 'about') {
+            setCurrentView('home');
+            // Allow state update to flush before scrolling
+            setTimeout(() => {
+                const el = document.getElementById(sectionId);
+                if (el) el.scrollIntoView({ behavior: 'smooth' });
+            }, 100);
+        }
+        // If already on home, standard anchor behavior in Navbar handles it
+    };
+
+    // Inject a global style for this page ONLY to hide default cursor
+    // Note: This relies on the CustomCursor component working correctly.
+    // We use a style tag here to apply it to the body when this component is mounted.
+    React.useEffect(() => {
+        const style = document.createElement('style');
+        style.innerHTML = `
+      @media (pointer: fine) {
+        body, a, button, input {
+          cursor: none !important;
+        }
+      }
+    `;
+        document.head.appendChild(style);
+        return () => {
+            document.head.removeChild(style);
+        };
+    }, []);
+
     return (
-        <div className="min-h-screen bg-white flex flex-col font-sans">
-            {/* Navbar */}
-            <nav className="border-b border-slate-100 py-4 px-6 md:px-12 flex justify-between items-center bg-white/80 backdrop-blur-md sticky top-0 z-50">
-                <div className="text-xl font-bold tracking-tight text-slate-900">Bookify</div>
-                <div className="flex gap-4 items-center">
-                    <Link href="/login" className="text-sm font-semibold text-slate-500 hover:text-slate-900 transition-colors">Sign In</Link>
-                    <Link
-                        href="/login"
-                        className="bg-slate-900 text-white px-5 py-2.5 rounded-full text-sm font-bold hover:bg-slate-800 transition-all shadow-lg shadow-slate-900/10"
-                    >
-                        Get Started
-                    </Link>
-                </div>
-            </nav>
+        <div className="relative min-h-screen bg-white text-[#111827] overflow-x-hidden font-sans selection:bg-pink-100">
 
-            {/* Hero */}
-            <main className="flex-1 flex flex-col items-center justify-center text-center px-6 py-20 md:py-32 max-w-5xl mx-auto">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 text-indigo-600 text-xs font-bold uppercase tracking-wider mb-8 border border-indigo-100">
-                    <span className="w-2 h-2 rounded-full bg-indigo-500 animate-pulse" />
-                    New: Shopify Integration
-                </div>
+            <CustomCursor />
 
-                <h1 className="text-5xl md:text-7xl font-extrabold text-slate-900 tracking-tight mb-8 leading-[1.1]">
-                    Automated <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-purple-600">Financial Clarity</span><br /> for Modern Creators.
-                </h1>
+            <Navbar
+                onJoinWaitlist={handleGetStarted}
+                onNavigate={handleNavClick}
+                currentView={currentView}
+            />
 
-                <p className="text-lg md:text-xl text-slate-500 max-w-2xl mb-12 leading-relaxed">
-                    Stop wrestling with spreadsheets. Bookify syncs with your banks and platforms to give you real-time insights, tax estimates, and profit tracking in seconds.
-                </p>
+            {currentView === 'about' ? (
+                <About onBack={navigateToHome} />
+            ) : (
+                <>
+                    {/* --- Hero Section Wrapper (Gradient Background) --- */}
+                    <div className="relative w-full">
 
-                <div className="flex flex-col sm:flex-row gap-4 w-full justify-center">
-                    <Link
-                        href="/login"
-                        className="bg-slate-900 text-white h-14 px-8 rounded-full text-base font-bold hover:bg-black transition-all shadow-xl shadow-slate-900/20 flex items-center justify-center gap-2 group"
-                    >
-                        Start for free <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
-                    </Link>
-                    <button className="bg-white text-slate-700 border border-slate-200 h-14 px-8 rounded-full text-base font-bold hover:bg-slate-50 transition-all flex items-center justify-center">
-                        View Demo
-                    </button>
-                </div>
+                        {/* Background Effects for Hero Only */}
+                        <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
 
-                {/* Features Preview */}
-                <div className="mt-20 grid grid-cols-1 md:grid-cols-3 gap-8 text-left w-full">
-                    {[
-                        { title: "Real-time Profit", desc: "Know exactly how much you make after expenses and taxes." },
-                        { title: "Tax Estimates", desc: "Never be surprised by tax season again with auto-calculations." },
-                        { title: "Shopify Sync", desc: "Direct integration with your store for instant order tracking." }
-                    ].map((f, i) => (
-                        <div key={i} className="p-6 rounded-2xl bg-slate-50 border border-slate-100">
-                            <div className="w-10 h-10 bg-white rounded-lg shadow-sm flex items-center justify-center mb-4 text-indigo-600">
-                                <CheckCircle size={20} />
-                            </div>
-                            <h3 className="font-bold text-slate-900 mb-2">{f.title}</h3>
-                            <p className="text-sm text-slate-500">{f.desc}</p>
+                            {/* Layer 1: Base Breath (Out) - Lighter Sky Blue Radial */}
+                            <div className="absolute inset-0 bg-[radial-gradient(ellipse_100%_100%_at_50%_0%,var(--tw-gradient-stops))] from-sky-300 via-sky-100 to-white" />
+
+                            {/* Layer 2: Active Breath (In) - Pink Radial Overlay */}
+                            <div className="absolute inset-0 bg-[radial-gradient(ellipse_100%_100%_at_50%_0%,var(--tw-gradient-stops))] from-pink-300 via-pink-100 to-white animate-breathe" />
+
+                            {/* Secondary static glow */}
+                            <div className="absolute top-0 left-0 right-0 h-[45vh] bg-gradient-to-b from-white/30 to-transparent" />
+
+                            {/* Bottom fade to white */}
+                            <div
+                                className="absolute bottom-0 left-0 right-0 h-48 bg-gradient-to-t from-white via-white/80 to-transparent backdrop-blur-xl"
+                                style={{
+                                    maskImage: 'linear-gradient(to top, black, transparent)',
+                                    WebkitMaskImage: 'linear-gradient(to top, black, transparent)'
+                                }}
+                            />
                         </div>
-                    ))}
-                </div>
-            </main>
 
-            <footer className="py-8 text-center text-slate-400 text-sm font-medium border-t border-slate-100">
-                © 2024 Bookify Inc.
-            </footer>
+                        {/* Hero Content */}
+                        <main id="home" className="relative z-10 flex flex-col items-center w-full pt-28 pb-10 px-4 md:px-6 max-w-[1440px] mx-auto scroll-mt-20">
+                            <Hero onJoinWaitlist={handleGetStarted} />
+                        </main>
+                    </div>
+
+                    {/* --- Rest of Page (White Background) --- */}
+                    <div className="relative z-20 w-full bg-white flex flex-col items-center px-4 md:px-6">
+
+                        <div className="w-full max-w-[1200px] flex flex-col gap-24 md:gap-32 pb-20 pt-10">
+                            <Logos />
+
+                            <div id="features" className="scroll-mt-32 w-full">
+                                <FeaturesGrid />
+                            </div>
+
+                            <div className="flex flex-col gap-20">
+                                <FeatureSplit
+                                    title="Great Overview of your entire transaction"
+                                    description="Get all your finance overview with value & visualize KPI that matters quickly, so you can master finance."
+                                    imageSrc="https://ik.imagekit.io/o4knhlrim/folder/Screenshot%202026-01-31%20164231.png"
+                                    onLearnMore={navigateToAbout}
+                                />
+                                <FeatureSplit
+                                    title="Seamless Integration with Shopify"
+                                    description="Paste one link to sync all your data."
+                                    imageSrc="https://ik.imagekit.io/o4knhlrim/folder/image.png"
+                                    reversed
+                                    onLearnMore={navigateToAbout}
+                                />
+                            </div>
+
+                            <Integrations />
+                            <Stats />
+
+                            <div id="pricing" className="scroll-mt-32 w-full">
+                                <Pricing onJoinWaitlist={handleGetStarted} />
+                            </div>
+
+                            <div id="faq" className="scroll-mt-32 w-full">
+                                <FAQ />
+                            </div>
+
+                            <BottomCTA onJoinWaitlist={handleGetStarted} />
+                        </div>
+                    </div>
+                </>
+            )}
+
+            {currentView === 'home' && <Footer />}
+
         </div>
     );
 }
