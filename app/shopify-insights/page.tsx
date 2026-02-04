@@ -1,63 +1,164 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { GlassCard } from "@/components/ui/glass-card";
 import { GlassButton } from "@/components/ui/glass-button";
 import { useRouter } from "next/navigation";
+import { supabase } from "@/lib/supabase";
 import {
-    Activity, RefreshCw, AlertTriangle, Trash2, X, Check
+    Activity, RefreshCw, AlertTriangle, Trash2, X, Check, Loader2, TrendingUp, TrendingDown, DollarSign
 } from "lucide-react";
 import {
     BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell, LabelList
 } from 'recharts';
 import { cn } from "@/lib/utils";
 
-// --- MOCK DATA ---
-const PRODUCT_AUTOPSY = [
-    { id: 1, name: "Eco Tote Bag v2", revenue: 0, cogs: 0, ads: 0, fees: 0, refunds: 0, net: 0, status: 'scale' },
-    { id: 2, name: "Ceramic Mug", revenue: 0, cogs: 0, ads: 0, fees: 0, refunds: 0, net: 0, status: 'kill' },
-    { id: 3, name: "Linen Shirt", revenue: 0, cogs: 0, ads: 0, fees: 0, refunds: 0, net: 0, status: 'optimize' },
-    { id: 4, name: "Canvas Backpack", revenue: 0, cogs: 0, ads: 0, fees: 0, refunds: 0, net: 0, status: 'scale' },
-    { id: 5, name: "Laptop Sleeve", revenue: 0, cogs: 0, ads: 0, fees: 0, refunds: 0, net: 0, status: 'kill' },
-];
-
-const INVENTORY_DATA = [
-    { bucket: '0-30 Days', value: 0, label: 'Fresh', color: '#7c3aed' },
-    { bucket: '31-60 Days', value: 0, label: 'Healthy', color: '#8b5cf6' },
-    { bucket: '60+ Days', value: 0, label: 'Dead Stock', color: '#a78bfa' },
-];
-
-const WATERFALL_CHART_DATA = [
-    { name: 'Revenue', uv: 0, pv: 0, fill: '#7c3aed', type: 'positive' },
-    { name: 'Cost of Goods', uv: 0, pv: 0, fill: '#8b5cf6', type: 'expense' },
-    { name: 'Ad Spend', uv: 0, pv: 0, fill: '#a78bfa', type: 'expense' },
-    { name: 'Fees', uv: 0, pv: 0, fill: '#c4b5fd', type: 'expense' },
-    { name: 'Shipping', uv: 0, pv: 0, fill: '#ddd6fe', type: 'expense' },
-    { name: 'Returns', uv: 0, pv: 0, fill: '#ede9fe', type: 'expense' },
-    { name: 'Tax', uv: 0, pv: 0, fill: '#f5f3ff', type: 'expense' },
-    { name: 'Net Profit', uv: 0, pv: 0, fill: '#7c3aed', type: 'total' }
-];
-
 export default function ProfitAnatomyPage() {
     const router = useRouter();
+    const [isLoading, setIsLoading] = useState(true);
+    const [isSyncing, setIsSyncing] = useState(false);
     const [isSynced, setIsSynced] = useState(true);
     const [isDisconnectOpen, setIsDisconnectOpen] = useState(false);
 
-    const handleDisconnect = () => {
-        // Logic to disconnect
-        setIsSynced(false);
-        setIsDisconnectOpen(false);
+    // Financial States
+    const [metrics, setMetrics] = useState({
+        revenue: 0,
+        fees: 0,
+        tax: 0,
+        netProfit: 0,
+        margin: 0
+    });
+
+    const [waterfallData, setWaterfallData] = useState<any[]>([]);
+    const [recentTransactions, setRecentTransactions] = useState<any[]>([]);
+
+    const fetchData = async () => {
+        setIsLoading(true);
+        try {
+            const { data: { user } } = await supabase.auth.getUser();
+            if (!user) {
+                router.push('/login');
+                return;
+            }
+
+            // Check if store is connected
+            const { data: store } = await supabase
+                .from('shopify_stores')
+                .select('*')
+                .eq('user_id', user.id)
+                .single();
+
+            if (!store) {
+                setIsSynced(false);
+                setIsLoading(false);
+                return;
+            }
+
+            // Fetch last 30 days of transactions
+            const thirtyDaysAgo = new Date();
+            thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+
+            const { data: transactions, error } = await supabase
+                .from('transactions')
+                .select('*')
+                .eq('user_id', user.id)
+                .gte('date', thirtyDaysAgo.toISOString())
+                .order('date', { ascending: false });
+
+            if (error) throw error;
+
+            // Aggregate Data
+            let totalRev = 0;
+            let totalFees = 0;
+            let totalTax = 0;
+
+            transactions?.forEach(tx => {
+                if (tx.type === 'income') totalRev += tx.amount;
+                if (tx.type === 'expense' && tx.category === 'Shopify Fees') totalFees += tx.amount;
+                if (tx.type === 'tax_liability') totalTax += tx.amount;
+            });
+
+            const net = totalRev - totalFees - totalTax;
+            const margin = totalRev > 0 ? (net / totalRev) * 100 : 0;
+
+            setMetrics({
+                revenue: totalRev,
+                fees: totalFees,
+                tax: totalTax,
+                netProfit: net,
+                margin: margin
+            });
+
+            setRecentTransactions(transactions?.slice(0, 5) || []);
+
+            // Prepare Waterfall
+            setWaterfallData([
+                { name: 'Revenue', value: totalRev, fill: '#635BFF' },
+                { name: 'Fees', value: totalFees, fill: '#ff4d4d' },
+                { name: 'Tax', value: totalTax, fill: '#ff944d' },
+                { name: 'Net Profit', value: net, fill: '#22c55e' }
+            ]);
+
+            setIsSynced(true);
+        } catch (err) {
+            console.error('Error fetching insights:', err);
+        } finally {
+            setIsLoading(false);
+        }
     };
+
+    useEffect(() => {
+        fetchData();
+    }, []);
+
+    const handleSync = async () => {
+        setIsSyncing(true);
+        try {
+            const res = await fetch('/api/shopify/sync', { method: 'POST' });
+            if (res.ok) {
+                await fetchData();
+            }
+        } catch (err) {
+            console.error('Sync failed:', err);
+        } finally {
+            setIsSyncing(false);
+        }
+    };
+
+    const handleDisconnect = async () => {
+        try {
+            const { data: { user } } = await supabase.auth.getUser();
+            await supabase.from('shopify_stores').delete().eq('user_id', user?.id);
+            setIsSynced(false);
+            setIsDisconnectOpen(false);
+        } catch (err) {
+            console.error('Disconnect failed:', err);
+        }
+    };
+
+    if (isLoading) {
+        return (
+            <div className="min-h-screen flex items-center justify-center bg-white dark:bg-zinc-950">
+                <div className="flex flex-col items-center gap-4">
+                    <Loader2 className="w-10 h-10 animate-spin text-indigo-600" />
+                    <p className="text-zinc-500 font-medium">Analyzing your profit anatomy...</p>
+                </div>
+            </div>
+        );
+    }
 
     if (!isSynced) {
         return (
-            <div className="min-h-screen bg-white dark:bg-zinc-950 flex flex-col items-center justify-center space-y-4">
-                <div className="w-16 h-16 bg-zinc-100 dark:bg-zinc-900 rounded-full flex items-center justify-center">
-                    <Trash2 size={32} className="text-zinc-400" />
+            <div className="min-h-screen bg-white dark:bg-zinc-950 flex flex-col items-center justify-center space-y-4 px-6">
+                <div className="w-20 h-20 bg-zinc-100 dark:bg-zinc-900 rounded-3xl flex items-center justify-center border border-zinc-200 dark:border-zinc-800 rotate-3">
+                    <Trash2 size={40} className="text-zinc-400 -rotate-3" />
                 </div>
-                <h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-50">Store Disconnected</h1>
-                <p className="text-zinc-500 max-w-md text-center">Your Shopify store is no longer synced. Connect a store to view your Profit Anatomy.</p>
-                <GlassButton onClick={() => setIsSynced(true)} className="bg-black text-white px-6">
+                <h1 className="text-3xl font-bold text-zinc-900 dark:text-zinc-50 tracking-tight">Connect your business</h1>
+                <p className="text-zinc-500 max-w-sm text-center leading-relaxed">Your Shopify store is not connected. Connect now to see real-time profit insights and contribution margins.</p>
+                <GlassButton
+                    onClick={() => router.push('/onboarding')}
+                    className="bg-black text-white px-8 py-3 dark:bg-white dark:text-black mt-4 shadow-xl shadow-black/10"
+                >
                     Connect Shopify
                 </GlassButton>
             </div>
@@ -65,22 +166,27 @@ export default function ProfitAnatomyPage() {
     }
 
     return (
-        <div className="pb-20 space-y-8 text-zinc-900 dark:text-zinc-50 font-sans bg-white dark:bg-zinc-950 min-h-screen relative">
+        <div className="pb-20 space-y-8 text-zinc-900 dark:text-zinc-50 font-sans bg-white dark:bg-zinc-950 min-h-screen relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             {/* Header */}
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-gray-200 dark:border-zinc-800 pb-6 pt-2">
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 border-b border-gray-100 dark:border-zinc-800 pb-8 pt-6">
                 <div>
-                    <h1 className="text-3xl font-bold tracking-tight">Profit Anatomy</h1>
-                    <p className="text-zinc-500 mt-1">Founders Mode: Revenue to Net Cash Breakdown</p>
+                    <div className="flex items-center gap-2 text-indigo-600 font-bold text-xs uppercase tracking-widest mb-2">
+                        <Activity size={14} /> Real-time Analysis
+                    </div>
+                    <h1 className="text-4xl font-extrabold tracking-tight text-zinc-900 dark:text-white">Profit Anatomy</h1>
+                    <p className="text-zinc-500 mt-2 font-medium">Contribution Margin Waterfall & Net Cash Reality</p>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex gap-3">
                     <GlassButton
-                        onClick={() => router.push('/settings/shopify')}
-                        className="bg-white dark:bg-zinc-900 border border-zinc-200"
+                        onClick={handleSync}
+                        disabled={isSyncing}
+                        className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-sm"
                     >
-                        <RefreshCw size={14} className="mr-2" /> Sync Shopify
+                        {isSyncing ? <Loader2 size={14} className="mr-2 animate-spin" /> : <RefreshCw size={14} className="mr-2" />}
+                        {isSyncing ? 'Syncing...' : 'Sync Shopify'}
                     </GlassButton>
-                    <GlassButton className="bg-black text-white hover:bg-black/90 dark:bg-zinc-50 dark:text-zinc-900">
-                        Download Report
+                    <GlassButton className="bg-indigo-600 text-white hover:bg-indigo-700 shadow-lg shadow-indigo-600/20 border-0">
+                        Generate Audit
                     </GlassButton>
                 </div>
             </div>
@@ -88,33 +194,34 @@ export default function ProfitAnatomyPage() {
             {/* 1. TOP SECTION: Waterfall & Summary */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                 {/* Visual Waterfall */}
-                <div className="lg:col-span-2 p-6 bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-xl shadow-sm h-[420px] flex flex-col">
-                    <h3 className="text-lg font-bold mb-6 flex items-center gap-2">
-                        <Activity size={18} className="text-zinc-600" /> Contribution Margin Waterfall
+                <div className="lg:col-span-2 p-8 bg-white dark:bg-zinc-900 border border-gray-100 dark:border-zinc-800 rounded-2xl shadow-sm h-[450px] flex flex-col relative overflow-hidden">
+                    <div className="absolute top-0 right-0 p-8 opacity-5">
+                        <Activity size={120} />
+                    </div>
+                    <h3 className="text-xl font-bold mb-8 flex items-center gap-2">
+                        Contribution Waterfall
                     </h3>
                     <div className="flex-1 w-full min-h-0">
                         <ResponsiveContainer width="100%" height="100%">
-                            <BarChart data={WATERFALL_CHART_DATA} barSize={40}>
-                                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" opacity={0.5} />
+                            <BarChart data={waterfallData} barSize={60}>
+                                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" opacity={0.3} />
                                 <XAxis
                                     dataKey="name"
-                                    axisLine={{ stroke: '#E5E7EB' }}
+                                    axisLine={false}
                                     tickLine={false}
-                                    tick={{ fill: '#3F3F46', fontSize: 11, fontWeight: 500 }}
-                                    interval={0}
+                                    tick={{ fill: '#71717A', fontSize: 12, fontWeight: 600 }}
                                 />
-                                <YAxis hide domain={[0, 110]} />
+                                <YAxis hide />
                                 <Tooltip
-                                    cursor={{ fill: 'transparent' }}
-                                    contentStyle={{ borderRadius: '8px', border: '1px solid #E5E7EB', fontSize: '12px' }}
-                                    formatter={(value: any, name: any, props: any) => [`$${value.toFixed(2)}`, props.payload.name]}
+                                    cursor={{ fill: 'rgba(99, 91, 255, 0.05)' }}
+                                    contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgba(0,0,0,0.1)', padding: '12px' }}
+                                    formatter={(value: any) => [`$${value.toLocaleString()}`, 'Amount']}
                                 />
-                                <Bar dataKey="pv" stackId="a" fill="transparent" />
-                                <Bar dataKey="uv" stackId="a" radius={[4, 4, 4, 4]}>
-                                    {WATERFALL_CHART_DATA.map((entry, index) => (
+                                <Bar dataKey="value" radius={[8, 8, 8, 8]}>
+                                    {waterfallData.map((entry, index) => (
                                         <Cell key={`cell-${index}`} fill={entry.fill} />
                                     ))}
-                                    <LabelList dataKey="uv" position="top" formatter={(v: any) => `$${v}`} style={{ fontSize: '10px', fill: '#6B7280', fontWeight: 600 }} />
+                                    <LabelList dataKey="value" position="top" formatter={(v: any) => `$${v.toLocaleString()}`} style={{ fontSize: '13px', fill: '#18181B', fontWeight: 700 }} />
                                 </Bar>
                             </BarChart>
                         </ResponsiveContainer>
@@ -123,25 +230,37 @@ export default function ProfitAnatomyPage() {
 
                 {/* Cash Reality Cards */}
                 <div className="space-y-6">
-                    <GlassCard className="p-6 bg-indigo-50 dark:bg-indigo-900/10 border border-indigo-100 dark:border-indigo-900/30">
-                        <h3 className="font-bold text-indigo-900 dark:text-indigo-400 mb-2">Cash Reality</h3>
-                        <p className="text-3xl font-bold tracking-tight tabular-nums text-[#635BFF] dark:text-indigo-300 mb-4">$0</p>
-                        <p className="text-sm text-indigo-900 dark:text-indigo-200 leading-relaxed font-medium">
-                            "You kept <strong className="text-lg">0 cents</strong> on the dollar. Waiting for data..."
+                    <div className="p-8 bg-indigo-600 rounded-3xl text-white shadow-2xl shadow-indigo-600/30 relative overflow-hidden group">
+                        <div className="absolute -right-4 -top-4 w-24 h-24 bg-white/10 rounded-full blur-2xl group-hover:scale-150 transition-transform duration-500" />
+                        <h3 className="font-bold text-indigo-100 mb-4 text-sm uppercase tracking-widest">Cash Reality</h3>
+                        <p className="text-5xl font-black tracking-tighter tabular-nums mb-6">
+                            ${metrics.netProfit.toLocaleString()}
                         </p>
-                    </GlassCard>
+                        <div className="p-4 bg-white/10 rounded-2xl backdrop-blur-md">
+                            <p className="text-sm text-indigo-50 leading-relaxed">
+                                You kept <strong className="text-white text-lg">{metrics.margin.toFixed(1)}%</strong> of every dollar earned in the last 30 days.
+                            </p>
+                        </div>
+                    </div>
 
-                    <GlassCard className="p-6 border-zinc-200 dark:border-zinc-800">
-                        <h3 className="font-bold text-zinc-900 dark:text-zinc-50 mb-4">Fees Breakdown</h3>
-                        <div className="space-y-3">
+                    <GlassCard className="p-8 border-gray-100 dark:border-zinc-800 rounded-3xl">
+                        <h3 className="font-bold text-zinc-900 dark:text-zinc-50 mb-6 flex justify-between items-center">
+                            Expense Leakage
+                            <AlertTriangle size={18} className="text-amber-500" />
+                        </h3>
+                        <div className="space-y-4">
                             {[
-                                { label: 'Shopify Sub', val: 0 },
-                                { label: 'Transaction Fees', val: 0 },
-                                { label: 'Currency Conversion', val: 0 }
+                                { label: 'Shopify Fees', val: metrics.fees, color: 'text-rose-500' },
+                                { label: 'Tax Reserves', val: metrics.tax, color: 'text-amber-500' },
                             ].map((fee) => (
-                                <div key={fee.label} className="flex justify-between text-sm border-b border-zinc-100 dark:border-zinc-800 pb-2 last:border-0">
-                                    <span className="text-zinc-500">{fee.label}</span>
-                                    <span className="font-mono font-medium">${fee.val.toFixed(2)}</span>
+                                <div key={fee.label} className="flex justify-between items-center group cursor-default">
+                                    <div>
+                                        <p className="text-xs font-bold text-zinc-400 uppercase tracking-tighter mb-1">{fee.label}</p>
+                                        <p className={cn("text-lg font-bold font-mono", fee.color)}>-${fee.val.toLocaleString()}</p>
+                                    </div>
+                                    <div className="w-10 h-10 rounded-full bg-zinc-50 dark:bg-zinc-800 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                        <TrendingDown size={14} className={fee.color} />
+                                    </div>
                                 </div>
                             ))}
                         </div>
@@ -149,99 +268,106 @@ export default function ProfitAnatomyPage() {
                 </div>
             </div>
 
-            {/* 2. PRODUCT TABLE (Bloomberg Style) */}
-            <div className="bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-xl shadow-sm overflow-hidden">
-                <div className="p-6 border-b border-gray-200 dark:border-zinc-800">
-                    <h3 className="text-lg font-bold text-zinc-900 dark:text-zinc-50">Product Profit Breakdown</h3>
+            {/* 2. RECENT ACTIVITY */}
+            <div className="bg-white dark:bg-zinc-900 border border-gray-100 dark:border-zinc-800 rounded-3xl shadow-sm overflow-hidden">
+                <div className="p-8 border-b border-gray-50 dark:border-zinc-800 flex justify-between items-center">
+                    <h3 className="text-xl font-bold text-zinc-900 dark:text-zinc-50">Pulse Log</h3>
+                    <span className="text-xs font-bold px-3 py-1 bg-green-50 text-green-600 rounded-full uppercase tracking-widest">Sync Active</span>
                 </div>
                 <div className="overflow-x-auto">
                     <table className="w-full text-sm text-left">
-                        <thead className="bg-[#FAFAFA] dark:bg-zinc-800/50 text-[11px] uppercase text-zinc-900 font-bold border-b border-gray-200">
+                        <thead className="bg-[#FAFAFA] dark:bg-zinc-800/50 text-[10px] uppercase text-zinc-500 font-bold tracking-widest">
                             <tr>
-                                <th className="px-6 py-4">Product</th>
-                                <th className="px-6 py-4 text-right">Revenue</th>
-                                <th className="px-6 py-4 text-right">Cost of Goods</th>
-                                <th className="px-6 py-4 text-right">Ad Spend</th>
-                                <th className="px-6 py-4 text-right">Fees/Ref</th>
-                                <th className="px-6 py-4 text-right">Net Profit</th>
-                                <th className="px-6 py-4 text-right">Verdict</th>
+                                <th className="px-8 py-5">Source</th>
+                                <th className="px-8 py-5">Date</th>
+                                <th className="px-8 py-5 text-right">Amount</th>
+                                <th className="px-8 py-5 text-right">Status</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-gray-100 dark:divide-zinc-800">
-                            {PRODUCT_AUTOPSY.map((row) => (
-                                <tr key={row.id} className="hover:bg-gray-50 dark:hover:bg-zinc-800/50 transition-colors group">
-                                    <td className="px-6 py-4 font-semibold text-zinc-900 dark:text-zinc-100">{row.name}</td>
-                                    <td className="px-6 py-4 text-right tabular-nums font-mono text-zinc-900 dark:text-zinc-300 font-medium">${row.revenue.toLocaleString()}</td>
-                                    <td className="px-6 py-4 text-right tabular-nums font-mono text-zinc-500">-${row.cogs.toLocaleString()}</td>
-                                    <td className="px-6 py-4 text-right tabular-nums font-mono text-zinc-500">-${row.ads.toLocaleString()}</td>
-                                    <td className="px-6 py-4 text-right tabular-nums font-mono text-zinc-500">-${(row.fees + row.refunds).toLocaleString()}</td>
-                                    <td className="px-6 py-4 text-right tabular-nums font-bold font-mono">
-                                        <span className={row.net > 0 ? "text-[#635BFF] font-bold" : "text-rose-600 font-bold"}>
-                                            ${row.net.toLocaleString()}
+                        <tbody className="divide-y divide-gray-50 dark:divide-zinc-800">
+                            {recentTransactions.map((tx) => (
+                                <tr key={tx.id} className="hover:bg-zinc-50 dark:hover:bg-zinc-800/40 transition-colors group">
+                                    <td className="px-8 py-6">
+                                        <div className="flex items-center gap-3">
+                                            <div className={cn(
+                                                "w-10 h-10 rounded-xl flex items-center justify-center",
+                                                tx.type === 'income' ? "bg-green-100 text-green-600" : "bg-rose-100 text-rose-600"
+                                            )}>
+                                                {tx.type === 'income' ? <TrendingUp size={18} /> : <TrendingDown size={18} />}
+                                            </div>
+                                            <div>
+                                                <p className="font-bold text-zinc-900 dark:text-zinc-100">{tx.description}</p>
+                                                <p className="text-xs text-zinc-400 font-medium">{tx.category}</p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td className="px-8 py-6 text-zinc-500 font-medium">
+                                        {new Date(tx.date).toLocaleDateString()}
+                                    </td>
+                                    <td className="px-8 py-6 text-right tabular-nums">
+                                        <span className={cn(
+                                            "font-black text-lg",
+                                            tx.type === 'income' ? "text-indigo-600" : "text-rose-600"
+                                        )}>
+                                            {tx.type === 'income' ? '+' : '-'}${tx.amount.toLocaleString()}
                                         </span>
                                     </td>
-                                    <td className="px-6 py-4 text-right">
+                                    <td className="px-8 py-6 text-right">
                                         <span className={cn(
-                                            "px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider border",
-                                            row.status === 'scale' ? "bg-indigo-50 text-indigo-700 border-indigo-100" :
-                                                row.status === 'kill' ? "bg-rose-50 text-rose-800 border-rose-100" :
-                                                    "bg-slate-100 text-slate-700 border-slate-200"
+                                            "px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border",
+                                            tx.status === 'completed' ? "bg-green-50 text-green-700 border-green-100" : "bg-amber-50 text-amber-700 border-amber-100"
                                         )}>
-                                            {row.status}
+                                            {tx.status}
                                         </span>
                                     </td>
                                 </tr>
                             ))}
+                            {recentTransactions.length === 0 && (
+                                <tr>
+                                    <td colSpan={4} className="px-8 py-20 text-center text-zinc-400 font-medium italic">
+                                        Waiting for the first heartbeat of data...
+                                    </td>
+                                </tr>
+                            )}
                         </tbody>
                     </table>
                 </div>
             </div>
 
-            {/* 3. INVENTORY & ADS GRID */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                {/* Ad Efficiency - Empty State until connected */}
-                <GlassCard className="p-6 col-span-1 md:col-span-2 flex flex-col justify-between">
-                    <div>
-                        <div className="flex justify-between items-start mb-1">
-                            <h3 className="font-bold text-zinc-900 dark:text-zinc-50">Ad Efficiency</h3>
-                        </div>
-                        <p className="text-sm text-zinc-500 mb-8">Revenue vs Real Profit by Channel</p>
-
-                        <div className="flex flex-col items-center justify-center py-8 text-center bg-zinc-50 dark:bg-zinc-800/30 rounded-lg border border-zinc-100 dark:border-zinc-800 border-dashed">
-                            <div className="w-12 h-12 bg-zinc-200 dark:bg-zinc-800 rounded-full flex items-center justify-center mb-3">
-                                <Activity className="text-zinc-400" size={20} />
-                            </div>
-                            <h4 className="text-sm font-medium text-zinc-900 dark:text-zinc-100">No ad data connected</h4>
-                            <p className="text-xs text-zinc-500 max-w-xs mt-1">Connect your ad platforms (Meta, Google, TikTok) to see ROAS and Profit analysis here.</p>
-                            <button className="mt-4 text-xs font-bold text-blue-600 hover:underline">Connect Ad Account</button>
-                        </div>
-                    </div>
-                </GlassCard>
+            {/* Disconnect Control */}
+            <div className="pt-20 flex justify-center">
+                <button
+                    onClick={() => setIsDisconnectOpen(true)}
+                    className="text-xs font-bold text-rose-500 hover:text-rose-600 opacity-50 hover:opacity-100 transition-all flex items-center gap-1"
+                >
+                    <X size={14} /> Disconnect Shopify Store
+                </button>
             </div>
 
-            {/* Disconnect Modal Overlay */}
+            {/* Disconnect Modal */}
             {isDisconnectOpen && (
-                <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-                    <div className="bg-white dark:bg-zinc-900 w-full max-w-md rounded-xl shadow-2xl border border-zinc-200 dark:border-zinc-800 overflow-hidden transform transition-all scale-100">
-                        <div className="p-6">
-                            <h2 className="text-lg font-bold text-zinc-900 dark:text-zinc-50 mb-2">Disconnect Store?</h2>
-                            <p className="text-sm text-zinc-500 mb-6">
-                                Are you sure you want to disconnect? This will stop syncing all financial data from Shopify immediately.
-                            </p>
-                            <div className="flex justify-end gap-3">
-                                <button
-                                    onClick={() => setIsDisconnectOpen(false)}
-                                    className="px-4 py-2 text-sm font-medium text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 rounded-lg transition-colors"
-                                >
-                                    Cancel
-                                </button>
-                                <button
-                                    onClick={handleDisconnect}
-                                    className="px-4 py-2 text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-lg shadow-sm transition-colors"
-                                >
-                                    Yes, Disconnect
-                                </button>
-                            </div>
+                <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center z-50 p-4">
+                    <div className="bg-white dark:bg-zinc-900 w-full max-w-sm rounded-[32px] shadow-2xl overflow-hidden p-10 text-center">
+                        <div className="w-16 h-16 bg-rose-50 rounded-3xl flex items-center justify-center mx-auto mb-6">
+                            <AlertTriangle size={32} className="text-rose-500" />
+                        </div>
+                        <h2 className="text-2xl font-black text-zinc-900 dark:text-zinc-50 mb-3 tracking-tighter">Are you sure?</h2>
+                        <p className="text-zinc-500 mb-8 font-medium">
+                            This will sever the connection and halt all real-time financial tracking.
+                        </p>
+                        <div className="flex flex-col gap-3">
+                            <button
+                                onClick={handleDisconnect}
+                                className="w-full py-4 text-sm font-black text-white bg-rose-600 hover:bg-rose-700 rounded-2xl shadow-xl shadow-rose-600/20 transition-all"
+                            >
+                                Disconnect Store
+                            </button>
+                            <button
+                                onClick={() => setIsDisconnectOpen(false)}
+                                className="w-full py-4 text-sm font-bold text-zinc-400 hover:text-zinc-900"
+                            >
+                                Keep Connection
+                            </button>
                         </div>
                     </div>
                 </div>

@@ -70,91 +70,53 @@ export default function LoginPage() {
 
         try {
             if (isSignUp) {
-                const { error } = await supabase.auth.signUp({
-                    email,
-                    password,
-                    options: {
-                        emailRedirectTo: `${window.location.origin}/api/auth/callback`,
-                        data: {
-                            full_name: fullName
-                        }
-                    }
+                // For Sign Up, we use our manual Resend flow
+                // We'll call a dedicated endpoint that creates the user (if not exists) and sends the signup link
+                const res = await fetch('/api/auth/send-magic-link', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password, fullName, isSignUp: true })
                 });
 
-                // Handle duplicate user error: Switch to login and try verifying password immediately
-                if (error?.message?.includes('User already registered') || (error?.status === 400 && error?.message?.includes('already registered'))) {
-                    // Switch to login mode
-                    setIsSignUp(false);
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Failed to send signup link');
 
-                    // Attempt to verify password immediately since specific duplicate error means user exists
-                    const { error: loginError } = await supabase.auth.signInWithPassword({ email, password });
-
-                    if (loginError) {
-                        // Password likely wrong
-                        setError("It looks like you already have an account. Please enter your correct password.");
-                        setIsLoading(false);
-                        return;
-                    }
-
-                    // Password was correct! Now FORCE the magic link flow as requested
-                    await supabase.auth.signOut(); // Ensure we don't keep the password session
-                    const { error: otpError } = await supabase.auth.signInWithOtp({
-                        email,
-                        options: {
-                            emailRedirectTo: `${window.location.origin}/api/auth/callback`
-                        }
-                    });
-
-                    if (otpError) throw otpError;
-
-                    setShowSuccessModal(true);
-                    setIsLoading(false);
-                    return;
-                }
-
-                if (error) throw error;
-                // Show themed success modal instead of alert
                 setShowSuccessModal(true);
                 setIsLoading(false);
             } else {
-                const { error } = await supabase.auth.signInWithPassword({ email, password });
+                // Verify password first
+                const { error: loginError } = await supabase.auth.signInWithPassword({ email, password });
 
-                // Handle unconfirmed email error
-                if (error?.message?.includes('Email not confirmed')) {
-                    // Resend confirmation email
-                    const { error: resendError } = await supabase.auth.resend({
-                        type: 'signup',
-                        email,
-                        options: {
-                            emailRedirectTo: `${window.location.origin}/api/auth/callback`
-                        }
-                    });
+                if (loginError) {
+                    // Check if it's Just "Email not confirmed"
+                    if (loginError.message.includes('Email not confirmed')) {
+                        // Resend confirmation via Resend
+                        const res = await fetch('/api/auth/send-magic-link', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ email })
+                        });
+                        const data = await res.json();
+                        if (!res.ok) throw new Error(data.error || 'Failed to send confirmation link');
 
-                    if (resendError) {
-                        setError("Email not confirmed. Failed to resend link. Please try again.");
-                    } else {
-                        // Show success modal for resend
                         setShowSuccessModal(true);
-                        setError("");
+                        setIsLoading(false);
+                        return;
                     }
-                    setIsLoading(false);
-                    return;
+                    throw loginError;
                 }
 
-                if (error) throw error;
-
-                // Password verified. FORCE Magic Link Flow.
-                // We sign out the password-based session and send a magic link.
+                // Password was correct! Now FORCE the magic link flow via Resend
                 await supabase.auth.signOut();
 
-                const { error: otpError } = await supabase.auth.signInWithOtp({
-                    email,
-                    options: {
-                        emailRedirectTo: `${window.location.origin}/api/auth/callback`
-                    }
+                const res = await fetch('/api/auth/send-magic-link', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email })
                 });
 
-                if (otpError) throw otpError;
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Failed to send magic link');
 
                 setShowSuccessModal(true);
                 setIsLoading(false);
@@ -410,16 +372,15 @@ export default function LoginPage() {
                                             setIsLoading(true);
                                             setError("");
                                             try {
-                                                const { error } = await supabase.auth.resetPasswordForEmail(email, {
-                                                    redirectTo: `${window.location.origin}/api/auth/callback?type=recovery`,
+                                                const res = await fetch('/api/auth/send-reset-password', {
+                                                    method: 'POST',
+                                                    headers: { 'Content-Type': 'application/json' },
+                                                    body: JSON.stringify({ email })
                                                 });
-                                                if (error) throw error;
-                                                // Re-use the success modal but with custom text if possible, or just alert for now since modal is hardcoded for signup
-                                                // Let's modify the modal to support generic messages or just show a specific one
-                                                // For now, I'll set a state or just alert to keep it simple as requested "fix the button"
-                                                // Actually, let's use the modal by setting a "successMessage" state if we want to be fancy, 
-                                                // but the current modal is hardcoded for "Check your inbox... magic link". 
-                                                // Password reset IS a magic link effectively.
+
+                                                const data = await res.json();
+                                                if (!res.ok) throw new Error(data.error || 'Failed to send reset email');
+
                                                 setShowSuccessModal(true);
                                             } catch (err: any) {
                                                 setError(err.message || "Failed to send reset email");

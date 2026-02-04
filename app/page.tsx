@@ -87,10 +87,20 @@ export default function LandingPage() {
                     {/* --- Hero Section Wrapper (Gradient Background) --- */}
                     <div className="relative w-full">
 
-                        {/* Background Effects for Hero Only */}
+                        {/* Enhanced Premium Gradient Background */}
                         <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
-                            <div className="absolute inset-0 bg-[radial-gradient(ellipse_100%_100%_at_50%_0%,var(--tw-gradient-stops))] from-sky-300 via-sky-100 to-white" />
-                            <div className="absolute inset-0 bg-[radial-gradient(ellipse_100%_100%_at_50%_0%,var(--tw-gradient-stops))] from-pink-300 via-pink-100 to-white animate-breathe" />
+                            {/* Base soft gradient */}
+                            <div className="absolute inset-0 bg-white" />
+
+                            {/* Animated mesh blobs for premium feel */}
+                            <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-[#635BFF]/10 blur-[120px] rounded-full animate-float opacity-70" />
+                            <div className="absolute top-[20%] right-[-5%] w-[40%] h-[40%] bg-[#FF3BFF]/10 blur-[120px] rounded-full animate-breathe opacity-50" style={{ animationDelay: '2s' }} />
+                            <div className="absolute bottom-[-10%] left-[20%] w-[30%] h-[30%] bg-[#3B82F6]/10 blur-[100px] rounded-full animate-float opacity-40" style={{ animationDelay: '4s' }} />
+
+                            {/* The core "Twinkle" style top-down gradient */}
+                            <div className="absolute inset-0 bg-[radial-gradient(ellipse_100%_100%_at_50%_0%,rgba(99,91,255,0.15),transparent)]" />
+                            <div className="absolute inset-0 bg-[radial-gradient(ellipse_120%_80%_at_50%_-10%,rgba(255,59,255,0.1),transparent)]" />
+
                             <div className="absolute top-0 left-0 right-0 h-[45vh] bg-gradient-to-b from-white/30 to-transparent" />
                             <div
                                 className="absolute bottom-0 left-0 right-0 h-48 bg-gradient-to-t from-white via-white/80 to-transparent backdrop-blur-xl"
