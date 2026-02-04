@@ -96,6 +96,36 @@ export async function GET(request: Request) {
 
         // Success - redirect to settings
         const appUrl = (process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000').replace(/\/$/, '');
+
+        // --- REGISTER REAL-TIME WEBHOOKS ---
+        const webhookUrl = `${appUrl}/api/shopify/webhooks`;
+        const webhooks = ['orders/create', 'orders/updated', 'orders/paid'];
+
+        console.log('[Shopify Callback] Registering webhooks to:', webhookUrl);
+
+        try {
+            await Promise.all(webhooks.map(topic =>
+                fetch(`https://${shop}/admin/api/2023-10/webhooks.json`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Shopify-Access-Token': accessToken
+                    },
+                    body: JSON.stringify({
+                        webhook: {
+                            topic: topic,
+                            address: webhookUrl,
+                            format: 'json'
+                        }
+                    })
+                })
+            ));
+            console.log('[Shopify Callback] Webhooks registered successfully');
+        } catch (webhookError) {
+            // Non-critical, just log it. Sync endpoint can still be used manually.
+            console.error('[Shopify Callback] Failed to register webhooks:', webhookError);
+        }
+
         const redirectUrl = `${appUrl}/settings/shopify?success=true`;
 
         console.log('[Shopify Callback] Redirecting to:', redirectUrl);

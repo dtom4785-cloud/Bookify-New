@@ -28,12 +28,9 @@ const menuItems = [
     { icon: LayoutDashboard, label: "Dashboard", href: "/" },
     { icon: TrendingUp, label: "Sales", href: "/sales" },
     { icon: ShoppingBag, label: "Expenses", href: "/purchases" },
-    { icon: FileText, label: "Reporting", href: "/reporting" },
-    { icon: Users, label: "Payroll", href: "/payroll" },
     { icon: Calculator, label: "Accounting", href: "/accounting" },
     { icon: Landmark, label: "Tax & VAT", href: "/tax" },
     { icon: TrendingUp, label: "Profit Autopsy", href: "/shopify-insights" },
-    { icon: FolderKanban, label: "Projects", href: "/projects" },
 ];
 
 const bottomItems = [
